@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>{{ patient.code }}</title>
+</head>
+<body>
+  <h1>Пацієнт {{ patient.code }}</h1>
+
+  <p>Вік: {{ patient.age }} р.</p>
+  <p>Стать: {{ patient.get_sex_display }}</p>
+
+  {% if patient.notes %}
+    <p><strong>Примітки:</strong> {{ patient.notes }}</p>
+  {% endif %}
+
+  <h2>Візити</h2>
+  <ul>
+    {% for v in visits %}
+      <li>
+        <strong>{{ v.date }}</strong> — {{ v.chief_complaint }}<br>
+Діагноз (МКХ-10):
+{% if v.diagnosis_code %}
+  {{ v.diagnosis_code.code }} — {{ v.diagnosis_code.name_uk }}
+{% else %}
+  —
+{% endif %}
+<br>
+Текстовий діагноз: {{ v.diagnosis|default:"—" }}<br>
+Результат: {{ v.outcome|default:"—" }}
+
+        {% if v.interventions.all %}
+          <ul>
+            {% for i in v.interventions.all %}
+              <li>
+                {% if i.time %}{{ i.time }} — {% endif %}
+                {{ i.type }}: {{ i.details }}
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </li>
+    {% empty %}
+      <li>Візитів немає.</li>
+    {% endfor %}
+  </ul>
+
+  <p><a href="{% url 'patient_list' %}">← назад до списку</a></p>
+  <p><a href="/admin/">Перейти в адмінку</a></p>
+</body>
+</html>
